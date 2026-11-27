@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLP Ch. 2 Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '$', right: '$', display: false}]})"></script>
+<style>
+  :root {
+    --bg: #000;
+    --fg: #f4f4f4;
+    --dim: #8a8a8a;
+    --red: #e5383b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); }
+  /* Laser pointer: green dot with a soft glow; set on every element so text does not show an I-beam */
+  * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2339ff14'/%3E%3Cstop offset='0.35' stop-color='%2339ff14'/%3E%3Cstop offset='1' stop-color='%2339ff14' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='12' fill='url(%23g)'/%3E%3C/svg%3E") 12 12, auto;
+  }
+  body {
+    color: var(--fg);
+    font-family: "STIX Two Text", "Times New Roman", Times, serif;
+    display: grid;
+    place-items: center;
+  }
+  /* 16:9 slide scaled to the window; sizes in cqw so it scales as one piece */
+  .slide {
+    container-type: inline-size;
+    width: min(100vw, 177.78vh);
+    aspect-ratio: 16 / 9;
+    position: relative;
+    overflow: hidden;
+    display: none;
+  }
+  .slide.active { display: block; }
+  .inner {
+    position: absolute;
+    inset: 0;
+    padding: 5cqw 5.5cqw 4cqw;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .katex { font-size: 1.05em; }
+  /* Title slide: one centred block */
+  .centre { display: grid; grid-template-rows: none; place-content: center; justify-items: center; text-align: center; }
+  .title { font-size: 3.8cqw; font-weight: 400; line-height: 1.3; }
+  .title-rule { width: 8cqw; height: 0.14cqw; background: var(--red); margin: 2.6cqw 0; }
+  .subtitle { font-size: 2.8cqw; font-weight: 400; margin-top: 1.2cqw; }
+  /* Book's own subtitle and authors, under its title */
+  .book-sub { font-size: 1.4cqw; color: #6a6a6a; margin-top: 0.6cqw; max-width: 60cqw; }
+  .book-authors { font-size: 1.5cqw; color: #6a6a6a; margin-top: 0.6cqw; }
+  /* Picture slide: one image, what it is and its date beneath, photo credit last */
+  .caption { font-size: 1.3cqw; color: var(--dim); text-align: center; }
+  .credit { font-size: 1.1cqw; color: #6a6a6a; text-align: center; }
+  /* Three pictures in a row, each with its caption and credit beneath */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: none; gap: 3cqw; align-content: center; align-items: start; }
+  .trio figure { display: grid; justify-items: center; gap: 0.8cqw; }
+  .trio .did { font-size: 1.5cqw; color: var(--fg); text-align: center; line-height: 1.35; }
+  /* Line chart slide: SVG scales with the slide; text inside sized in viewBox units */
+  .chart { width: 64cqw; height: auto; font-family: inherit; }
+  /* Two stacked charts on one slide: shared key above, a small heading over each */
+  .key { font-size: 1.9cqw; display: flex; align-items: center; gap: 0.8cqw; }
+  .key .sw { display: inline-block; width: 2.6cqw; height: 0.3cqw; }
+  .sub { font-size: 1.9cqw; color: var(--dim); margin-top: 0.4cqw; }
+  .split { width: 64cqw; border-top: 0.1cqw solid #3a3a3a; margin: 1.2cqw 0 0.4cqw; }
+  /* Picture on the left with its caption and credit, the point on the right */
+  .side { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 4cqw; align-items: center; }
+  .side figure { display: grid; gap: 0.6cqw; }
+  .side img { width: 100%; }
+  .side .did { font-size: 1.5cqw; color: var(--fg); text-align: center; }
+  .side .block { display: grid; justify-items: center; gap: 1.4cqw; font-size: 2.4cqw; text-align: center; }
+  .side .step { font-size: 2.7cqw; white-space: nowrap; }
+  .side .conclusion { font-size: 2.2cqw; white-space: nowrap; }
+  .trio img, .trio .slot { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .trio.wide img { aspect-ratio: 4 / 3; }
+  /* One picture alone, caption and credit beneath */
+  .solo { display: grid; grid-template-rows: none; align-content: center; justify-items: center; }
+  .solo figure { display: grid; justify-items: center; gap: 0.8cqw; }
+  .solo img { max-width: 70cqw; max-height: 34cqw; object-fit: contain; }
+  .solo .did { font-size: 1.5cqw; color: var(--fg); text-align: center; }
+  /* Two pictures side by side, same height, caption and credit beneath each */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 4cqw; align-content: center; align-items: start; }
+  .duo figure { display: grid; justify-items: center; gap: 0.8cqw; }
+  .duo img { width: 100%; height: 39cqw; object-fit: contain; }
+  .duo .did { font-size: 1.5cqw; color: var(--fg); text-align: center; line-height: 1.35; }
+  .author { font-size: 2cqw; color: var(--dim); }
+  .affiliation { font-size: 1.6cqw; color: var(--dim); margin-top: 1.2cqw; }
+  .section { font-size: 4.2cqw; font-weight: 400; white-space: nowrap; }
+  .section .n { color: var(--red); }
+  .section.subsection { color: #b4b4b4; }
+  .section.minor { font-size: 3.4cqw; }
+  /* Network slides: formula on top, diagram under it */
+  .nn { grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; padding: 4.5cqw 5.5cqw 3cqw; }
+  .nn .eq { font-size: 2.8cqw; }
+  .nn svg { width: 74cqw; max-height: 38cqw; font-family: inherit; }
+  .nn .key { font-size: 1.3cqw; color: var(--dim); }
+  .nn .sigdef { font-size: 30px; color: var(--fg); text-align: center; }
+  /* Tokens: one box per token, its ID beneath in grey; a grey dot marks a space */
+  .toks { display: flex; gap: 0.5cqw; justify-content: center; }
+  .toks .t { display: grid; justify-items: center; gap: 0.7cqw; }
+  .toks .s { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 1.9cqw; color: var(--fg); background: #141414; border: 0.1cqw solid #3a3a3a; border-radius: 0.3cqw; padding: 0.5cqw 0.45cqw; white-space: pre; }
+  .toks .s i { font-style: normal; color: var(--dim); }
+  .toks .id { font-size: 1.2cqw; color: var(--dim); }
+  /* Embeddings: token vectors beside the book's 2-D map */
+  .emb { display: grid; grid-template-columns: 34cqw 46cqw; gap: 5cqw; align-items: center; }
+  .emb figure { display: grid; justify-items: center; gap: 0.8cqw; }
+  .emb svg { width: 100%; height: auto; font-family: inherit; }
+  .emb img { width: 100%; height: auto; border-radius: 0.4cqw; }
+  .emb .did { font-size: 1.5cqw; color: var(--fg); text-align: center; }
+  /* Long section title: allowed to wrap */
+  .section.wrap { white-space: normal; max-width: 80cqw; text-align: center; line-height: 1.3; }
+  /* Word the slide points at: red */
+  .hl { color: var(--red); }
+  .fill { display: grid; gap: 1.2cqw; font-size: 2.4cqw; text-align: center; }
+  .cols .code { font-size: 1.6cqw; }
+
+  /* Definition slides: equations stacked, short points around them */
+  .defs { display: grid; grid-template-rows: none; align-content: center; justify-items: center; gap: 1.4cqw; font-size: 2.6cqw; }
+  .defs .note { font-size: 2.2cqw; color: var(--dim); text-align: center; }
+  .defs .katex-display { margin: 0; }
+  /* Long equations: slightly smaller so the widest line keeps a margin */
+  .defs.dense { font-size: 2.3cqw; }
+  /* Busy slides: a thin rule between items so they do not read as one equation */
+  .defs.ruled { gap: 1.1cqw; }
+  .defs.ruled > * { width: 100%; text-align: center; }
+  .defs.ruled > * + * { border-top: 0.1cqw solid #3a3a3a; padding-top: 1.1cqw; }
+  .defs.ruled > * > * + * { margin-top: 0.6cqw; }
+  /* Closing line of a section: red rule above, centred */
+  .conclusion { margin-top: 1.5cqw; padding-top: 1.6cqw; border-top: 0.14cqw solid var(--red); font-size: 2.4cqw; text-align: center; }
+
+  /* Overview: book section number in red, topic, examples dimmed beneath */
+  .overview { list-style: none; display: grid; gap: 1.6cqw; font-size: 2.6cqw; }
+  .overview li { display: grid; grid-template-columns: 7cqw 1fr; }
+  .overview .n { color: var(--red); }
+  .overview .under { grid-column: 2; font-size: 2cqw; color: var(--dim); margin-top: 0.3cqw; }
+  /* Headlines over time: year in red, headline in white, source in grey beneath */
+  .social { display: grid; grid-template-rows: none; align-content: center; gap: 2.6cqw; }
+  .social .top { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 5cqw; align-items: center; }
+  .social .gif { display: grid; justify-items: center; gap: 0.5cqw; }
+  .social video { width: 22cqw; height: 22cqw; }
+  .social .bars { width: 40cqw; }
+  .social .overview.news { grid-template-columns: 1fr 1fr; column-gap: 4cqw; row-gap: 1.4cqw; font-size: 1.3cqw; }
+  .social .overview.news li { grid-template-columns: 4cqw 1fr; align-content: start; }
+  .social .overview.news .under { font-size: 1cqw; }
+  .overview.news { font-size: 1.6cqw; gap: 1.6cqw; text-align: left; }
+  .overview.news li { grid-template-columns: 5cqw 1fr; }
+  .overview.news .under { font-size: 1.2cqw; }
+  .apps { display: grid; justify-items: center; gap: 0.8cqw; }
+  .apps .key { font-size: 1.3cqw; }
+  .apps .sub { font-size: 1.6cqw; margin-top: 0; }
+  .bars { width: 100%; height: auto; font-family: inherit; }
+  .overview.steps li { grid-template-columns: 4cqw 1fr; }
+  /* Step label: which step of the section this slide shows; sits just above the content it labels */
+  .step { font-size: 3cqw; text-align: center; }
+  .step .n { color: var(--red); }
+  /* Extra room under the label when its block has several ruled items */
+  .step.lift { margin-bottom: 1cqw; }
+  /* Labelled blocks on one slide (e.g. Setup, Goal): even spacing inside, red rule between */
+  .defs .block { display: grid; justify-items: center; gap: 0.9cqw; width: 100%; }
+  .defs .block + .block { border-top: 0.14cqw solid var(--red); padding-top: 1.6cqw; }
+  /* Items inside a block: label above its line, thin grey rule between items */
+  .defs .item { display: grid; justify-items: center; gap: 0.5cqw; width: 100%; }
+  .defs .item + .item { border-top: 0.1cqw solid #3a3a3a; padding-top: 1.1cqw; }
+  /* Two routes side by side (e.g. integrate | simulate), a grey rule between */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; width: 100%; font-size: 2.2cqw; }
+  .cols > * { display: grid; grid-template-rows: auto 1fr; align-items: center; justify-items: center; gap: 0.8cqw; padding: 0 1.5cqw; }
+  .cols > * + * { border-left: 0.1cqw solid #3a3a3a; }
+  .cols .head { font-size: 2.4cqw; color: var(--fg); }
+  /* Side note under a result: smaller and dimmer than the main content */
+  .defs .item.aside { font-size: 1.9cqw; color: var(--dim); }
+  .item.aside .note { font-size: 1.8cqw; }
+  .item.aside .code { font-size: 1.2cqw; color: var(--dim); }
+  .cols.bio { grid-template-columns: 1.15fr 1fr; align-items: center; }
+  .cols.bio > * { grid-template-rows: none; }
+  /* Code next to its maths: monospace, left-aligned, no wrapping */
+  .code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 1.5cqw; line-height: 1.6; text-align: left; white-space: pre; color: var(--fg); background: #111; padding: 1cqw 1.4cqw; border-radius: 0.4cqw; }
+  .fig { width: 100%; max-height: 28cqw; object-fit: contain; }
+  /* Two short results on one row, a grey rule between, label in front of each */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .pair > * { text-align: center; padding: 0 1.5cqw; }
+  .pair > * + * { border-left: 0.1cqw solid #3a3a3a; }
+  .pair .tag { margin-right: 1cqw; }
+  /* Fullest slides: smaller type and tighter gaps */
+  .defs.denser { font-size: 2.1cqw; gap: 1cqw; }
+  .defs.denser .block { gap: 0.6cqw; }
+  .defs.denser .item + .item { padding-top: 0.8cqw; }
+
+  /* Chinese text: system CJK font, the serif has none */
+  .zh { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif; letter-spacing: 0.05em; }
+  .cols.three { grid-template-columns: repeat(3, 1fr); font-size: 2cqw; }
+  .cols.rules > * { grid-template-rows: none; align-items: start; line-height: 1.6; }
+  /* Code points: character, then its code point */
+  .cp { display: grid; grid-template-columns: repeat(4, auto auto); column-gap: 1.6cqw; align-items: center; font-size: 3.4cqw; }
+  .cp code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.6em; color: var(--dim); margin-right: 2cqw; }
+  .note code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; }
+  /* Closing line keeps its red rule on ruled slides */
+  .defs.ruled > .conclusion { border-top: 0.14cqw solid var(--red); padding-top: 1.6cqw; }
+  .glyphs { display: flex; gap: 3cqw; font-size: 4.4cqw; }
+  .code.utf { font-size: 1.4cqw; }
+  .code.ptb { font-size: 1.6cqw; }
+  .toks.ptb { flex-wrap: wrap; max-width: 89cqw; gap: 0.35cqw; }
+  .toks.ptb .s { font-size: 1.5cqw; padding: 0.45cqw 0.35cqw; }
+  pre.code { margin: 0; }
+  /* BPE toy corpus: one line per merge */
+  .seq { display: grid; gap: 1.2cqw; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 1.9cqw; }
+  .corpus { display: grid; grid-template-columns: auto auto; column-gap: 2.4cqw; row-gap: 0.5cqw; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 1.9cqw; }
+  .corpus .c { color: var(--dim); text-align: right; align-self: center; }
+  .corpus .w.toks { justify-content: flex-start; }
+  .corpus .w.toks .s { font-size: 1.7cqw; padding: 0.25cqw 0.4cqw; }
+  .sent { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 2cqw; }
+  .sent i { font-style: normal; color: var(--dim); }
+  .corpus i, .toks .s i { font-style: normal; color: var(--dim); }
+  .toks .s.hlbox { border-color: var(--red); }
+  .split.wide { width: 80cqw; }
+  .tk { display: grid; justify-items: center; gap: 0.6cqw; }
+  .tk img { max-width: 60cqw; max-height: 7cqw; object-fit: contain; border-radius: 0.3cqw; }
+  /* Slide number: bottom right of the window, outside the slide content */
+  #pageno { position: fixed; right: 1.2vw; bottom: 1vh; font-size: max(12px, 0.9vw); color: #5a5a5a; z-index: 10; pointer-events: none; }
+</style>
+<body>
+<div id="pageno"></div>
+
+<section class="slide">
+  <div class="inner centre">
+    <h1 class="title">Words and Tokens</h1>
+    <div class="book-sub">Source: <i>Speech and Language Processing</i>, Ch.&nbsp;2</div>
+    <div class="book-authors">Daniel Jurafsky &amp; James H. Martin</div>
+    <div class="title-rule"></div>
+    <div class="author">Evan Strasdin</div>
+    <div class="affiliation">University of Victoria, Department of Mathematics &amp; Statistics</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner centre">
+    <h2 class="section"><span class="n">2.1</span> Words</h2>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="fill">
+      <div>They picnicked by <span class="hl">the</span> pool, then lay back on <span class="hl">the</span> grass and looked at <span class="hl">the</span> stars.</div>
+    </div>
+    <div class="pair">
+      <div><span class="tag">Instances</span> $N = 16$</div>
+      <div><span class="tag">Types</span> $|V| = 14$</div>
+    </div>
+    <div class="credit"><i>SLP</i> &sect;2.1</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs ruled">
+    <div><div>I do <span class="hl">uh</span> <span class="hl">main-</span> mainly business data processing</div><div class="note">Filled pause, fragment</div></div>
+    <div><div>I&rsquo;m $\;\to\;$ I + &rsquo;m</div><div class="note">One orthographic word, two grammatical</div></div>
+    <div>
+      <div class="zh">姚明 进入 总决赛</div>
+      <div class="zh">姚 明 进入 总 决赛</div>
+      <div class="zh">姚 明 进 入 总 决 赛</div>
+      <div class="note">&ldquo;Yao Ming reaches the finals&rdquo;: no spaces in the script</div>
+    </div>
+    <div class="conclusion">What counts as a word depends on the task</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner side">
+    <figure>
+      <img src="Figures/SLP_Fig2-2_Heaps.png" alt="Log-log plot of vocabulary size against number of words in the Gutenberg corpus: slope 1 at first, then about 0.44">
+      <figcaption class="caption">Vocabulary size against text length, Gutenberg corpus: <i>SLP</i> Fig.&nbsp;2.2</figcaption>
+      <div class="credit">Figure: Tria et al. (2018)</div>
+    </figure>
+    <div class="block">
+      <div class="step">Herdan&rsquo;s / Heaps&rsquo; law</div>
+      <div>$$|V| = kN^{\beta}, \qquad k &gt; 0, \quad 0 &lt; \beta &lt; 1$$</div>
+      <div class="note" style="font-size: 2cqw; color: var(--dim)">Function words run out; content words do not</div>
+      <div class="conclusion">$N \to \infty \;\Rightarrow\; |V| \to \infty$: unknown words</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">Why tokens, not words</div>
+    <div class="cols">
+      <div><div class="head">No orthographic words</div><div class="zh">姚明进入总决赛</div></div>
+      <div><div class="head">No fixed vocabulary</div><div>$|V| \to \infty$</div></div>
+    </div>
+    <div class="conclusion">Subwords recombine into unseen words: <i>low</i> + <i>er</i> = <i>lower</i></div>
+    <div class="credit"><i>SLP</i> &sect;2.1, &sect;2.4</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner centre">
+    <h2 class="section"><span class="n">2.2</span> Morphemes</h2>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs ruled">
+    <div class="fill"><div>Doc work-<span class="hl">ed</span> care-<span class="hl">ful</span>-<span class="hl">ly</span> wash-<span class="hl">ing</span> the glass-<span class="hl">es</span></div></div>
+    <div class="cols three">
+      <div><div class="head">Root</div><div>work, care, glass</div></div>
+      <div><div class="head">Affix</div><div>Inflectional: -ed, -es<br>Derivational: care &rarr; care-ful &rarr; care-ful-ly</div></div>
+      <div><div class="head">Clitic</div><div>I&rsquo;<span class="hl">ve</span>, teacher&rsquo;<span class="hl">s</span>, <span class="hl">l&rsquo;</span>op&eacute;ra</div></div>
+    </div>
+    <div class="credit"><i>SLP</i> &sect;2.2, example 2.6</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="block">
+      <div class="sub">Morphemes per word</div>
+      <svg class="chart" style="overflow: visible" viewBox="0 -60 1000 310" role="img" aria-label="Greenberg's morphemes per word: Vietnamese 1.1, Farsi 1.5, English 1.7, Old English 2.1, Yakut 2.2, Swahili 2.5, Sanskrit 2.6, Greenlandic (Inuit) 3.7">
+        <line x1="60" x2="960" y1="190" y2="190" stroke="#8a8a8a" stroke-width="2"/>
+        <g font-size="26" fill="#f4f4f4"><circle cx="92" cy="190" r="6" fill="#e5383b"/><text transform="translate(96,172) rotate(-60)">Vietnamese</text><circle cx="220" cy="190" r="6" fill="#e5383b"/><text transform="translate(224,172) rotate(-60)">Farsi</text><circle cx="284" cy="190" r="6" fill="#e5383b"/><text transform="translate(288,172) rotate(-60)">English</text><circle cx="412" cy="190" r="6" fill="#e5383b"/><text transform="translate(416,172) rotate(-60)">Old English</text><circle cx="444" cy="190" r="6" fill="#e5383b"/><text transform="translate(448,172) rotate(-60)">Yakut</text><circle cx="540" cy="190" r="6" fill="#e5383b"/><text transform="translate(544,172) rotate(-60)">Swahili</text><circle cx="572" cy="190" r="6" fill="#e5383b"/><text transform="translate(576,172) rotate(-60)">Sanskrit</text><circle cx="924" cy="190" r="6" fill="#e5383b"/><text transform="translate(928,172) rotate(-60)">Greenlandic (Inuit)</text></g>
+        <g font-size="24" fill="#8a8a8a" text-anchor="middle"><text x="92" y="220">1.1</text><text x="220" y="220">1.5</text><text x="284" y="220">1.7</text><text x="412" y="220">2.1</text><text x="444" y="244">2.2</text><text x="540" y="220">2.5</text><text x="572" y="244">2.6</text><text x="924" y="220">3.7</text></g>
+      </svg>
+      <div class="sub">Analytic &nbsp;&nbsp;&rarr;&nbsp;&nbsp; Synthetic &nbsp;&nbsp;&rarr;&nbsp;&nbsp; Polysynthetic</div>
+    </div>
+    <div class="block">
+      <div class="sub">How cleanly a word splits into morphemes</div>
+      <div class="pair">
+        <div><span class="tag">Agglutinative</span> Turkish</div>
+        <div><span class="tag">Fusion</span> She read<span class="hl">s</span> the article</div>
+      </div>
+      <div class="note">-s: third person singular and present tense at once</div>
+    </div>
+    <div class="conclusion">Morphemes give no cross-lingual standard for tokens</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner centre">
+    <h2 class="section"><span class="n">2.3</span> Unicode</h2>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">Code points</div>
+    <div class="cp">
+      <span class="g">a</span><code>U+0061</code>
+      <span class="g">&ntilde;</span><code>U+00F1</code>
+      <span class="g zh">进</span><code>U+8FDB</code>
+      <span class="g">&#x1F600;</span><code>U+1F600</code>
+    </div>
+    <div class="note"><code>U+0000</code> &hellip; <code>U+10FFFF</code>: over 150,000 characters, 168 scripts</div>
+    <div class="glyphs"><span style="font-family: 'Times New Roman', serif">a</span><span style="font-family: Courier, monospace">a</span><span style="font-weight: 600">a</span><span style="font-style: italic">a</span></div>
+    <div class="note">Different glyphs, one code point</div>
+    <div class="credit"><i>SLP</i> &sect;2.3.1</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">UTF-8</div>
+    <div class="cols">
+      <div><div class="head">Fixed 4 bytes</div><pre class="code">00 00 00 68 00 00 00 65
+00 00 00 6C 00 00 00 6C
+00 00 00 6F</pre></div>
+      <div><div class="head">UTF-8</div><pre class="code">68 65 6C 6C 6F</pre></div>
+    </div>
+    <pre class="code utf">U+0000  &ndash; U+007F    0xxxxxxx
+U+0080  &ndash; U+07FF    110yyyyy 10xxxxxx
+U+0800  &ndash; U+FFFF    1110zzzz 10yyyyyy 10xxxxxx
+U+10000 &ndash; U+10FFFF  11110uuu 10uuzzzz 10yyyyyy 10xxxxxx</pre>
+    <div class="note">&ntilde; &nbsp;<code>U+00F1</code> &rarr; <code>C3 B1</code></div>
+    <div class="credit"><i>SLP</i> &sect;2.3.2, Fig.&nbsp;2.5</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner centre">
+    <h2 class="section"><span class="n">2.4</span> Byte-Pair Encoding</h2>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">Training: corpus $\to V$</div>
+    <div class="cols">
+      <div><pre class="code">V ← all unique characters in C
+for i = 1 to k:
+    tL, tR ← most frequent adjacent pair in C
+    tNEW ← tL + tR
+    V ← V + tNEW
+    replace each tL, tR in C with tNEW
+return V</pre></div>
+      <div class="seq">
+        <div>A B D C A B E C A B</div>
+        <div>AB D C AB E C AB</div>
+        <div>AB D CAB E CAB</div>
+      </div>
+    </div>
+    <div class="note">$|V| = |\text{characters}| + k$</div>
+    <div class="credit"><i>SLP</i> &sect;2.4.1, Fig.&nbsp;2.6 (after Bostrom &amp; Durrett, 2020); Sennrich et al. (2016)</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">Training example</div>
+    <div class="sent">set<i>␣</i>new<i>␣</i>new<i>␣</i>renew<i>␣</i>reset<i>␣</i>renew</div>
+    <div class="cols">
+      <div><div class="head">Words with counts, as characters</div>
+        <div class="corpus">
+          <span class="c">2</span><span class="w"><i>␣</i> n e w</span>
+          <span class="c">2</span><span class="w"><i>␣</i> r e n e w</span>
+          <span class="c">1</span><span class="w">s e t</span>
+          <span class="c">1</span><span class="w"><i>␣</i> r e s e t</span>
+        </div></div>
+      <div><div class="head">After 8 merges</div>
+        <div class="corpus">
+          <span class="c">2</span><span class="w toks"><span class="s"><i>␣</i>new</span></span>
+          <span class="c">2</span><span class="w toks"><span class="s"><i>␣</i>renew</span></span>
+          <span class="c">1</span><span class="w toks"><span class="s">set</span></span>
+          <span class="c">1</span><span class="w toks"><span class="s"><i>␣</i>re</span><span class="s">set</span></span>
+        </div></div>
+    </div>
+    <div class="note">Merges in order; how often the pair occurs beneath</div>
+    <div class="toks merges">
+      <div class="t"><span class="s">ne</span><span class="id">4</span></div>
+      <div class="t"><span class="s">new</span><span class="id">4</span></div>
+      <div class="t"><span class="s"><i>␣</i>r</span><span class="id">3</span></div>
+      <div class="t"><span class="s"><i>␣</i>re</span><span class="id">3</span></div>
+      <div class="t"><span class="s"><i>␣</i>new</span><span class="id">2</span></div>
+      <div class="t"><span class="s"><i>␣</i>renew</span><span class="id">2</span></div>
+      <div class="t"><span class="s">se</span><span class="id">2</span></div>
+      <div class="t"><span class="s">set</span><span class="id">2</span></div>
+    </div>
+    <div class="credit"><i>SLP</i> &sect;2.4.1, example 2.11</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs ruled">
+    <div class="step">Encoder: text $\to$ tokens in $V$</div>
+    <div class="toks"><div class="t"><span class="s"><i>␣</i>re</span></div><div class="t"><span class="s">set</span></div></div>
+    <div class="toks"><div class="t"><span class="s"><i>␣</i>re</span></div><div class="t"><span class="s">v</span></div><div class="t"><span class="s">i</span></div><div class="t"><span class="s">s</span></div><div class="t"><span class="s">i</span></div><div class="t"><span class="s">t</span></div></div>
+    <div class="toks"><div class="t"><span class="s"><i>␣</i></span></div><div class="t"><span class="s">a</span></div><div class="t"><span class="s">new</span></div></div>
+    <div class="note">Training merges, in training order; test-text frequencies play no role</div>
+    <div class="credit"><i>SLP</i> &sect;2.4.2</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">In practice</div>
+    <div class="pair">
+      <div>Input: UTF-8 bytes</div>
+      <div>$256$ base tokens: no unknown tokens</div>
+    </div>
+    <div class="sub">Pretokenization: regular expression, then BPE inside each piece</div>
+    <pre class="code">r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"</pre>
+    <div class="note">Splits into contractions, words, numbers, punctuation and spaces</div>
+    <div class="toks">
+      <div class="t"><span class="s">We</span></div>
+      <div class="t"><span class="s">'re</span></div>
+      <div class="t"><span class="s"><i>·</i>350</span></div>
+      <div class="t"><span class="s"><i>·</i>dogs</span></div>
+      <div class="t"><span class="s">!</span></div>
+      <div class="t"><span class="s"><i>·</i>Um</span></div>
+      <div class="t"><span class="s">,</span></div>
+      <div class="t"><span class="s"><i>·</i>lunch</span></div>
+      <div class="t"><span class="s">?</span></div>
+    </div>
+    <div class="credit">GPT-2 pretokenizer (Radford et al., 2019): <i>SLP</i> &sect;2.4.3, Fig.&nbsp;2.15</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="toks">
+      <div class="t"><span class="s hlbox">Any</span></div>
+      <div class="t"><span class="s hlbox">how</span></div>
+      <div class="t"><span class="s">,</span></div>
+      <div class="t"><span class="s"><i>·</i>she's</span></div>
+      <div class="t"><span class="s"><i>·</i>seen</span></div>
+      <div class="t"><span class="s"><i>·</i>Jane</span></div>
+      <div class="t"><span class="s">'s</span></div>
+      <div class="t"><span class="s"><i>·</i></span></div>
+      <div class="t"><span class="s">224</span></div>
+      <div class="t"><span class="s">123</span></div>
+      <div class="t"><span class="s"><i>·</i>flowers</span></div>
+      <div class="t"><span class="s hlbox"><i>·</i>anyhow</span></div>
+      <div class="t"><span class="s">!</span></div>
+    </div>
+    <div class="split wide"></div>
+    <figure class="tk">
+      <img src="Figures/SLP_Tiktoken_English.png" alt="English recipe sentence in 19 tokens">
+      <figcaption class="caption">English: 14 words, 19 tokens</figcaption>
+      <img src="Figures/SLP_Tiktoken_Spanish.png" alt="Spanish recipe sentence in 33 tokens; hondo split into h and ondo">
+      <figcaption class="caption">Spanish: 16 words, 33 tokens</figcaption>
+    </figure>
+    <div class="credit">GPT-4o tokenizer, Tiktokenizer: <i>SLP</i> &sect;2.4.3</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner solo">
+    <div class="step">SuperBPE</div>
+    <figure>
+      <img src="Figures/SLP_Fig2-7_SuperBPE.png" alt="By the way, I am a fan of the Milky Way: BPE gives one token per word; SuperBPE gives tokens like 'By the way' and 'of the' spanning spaces">
+      <figcaption class="caption">Second BPE stage with merges across spaces: <i>SLP</i> Fig.&nbsp;2.7</figcaption>
+      <div class="credit">Figure: Liu et al. (2025); also BoundlessBPE (Schmidt et al., 2025)</div>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner centre">
+    <h2 class="section"><span class="n">2.8</span> Rule-based tokenization</h2>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="inner defs">
+    <div class="step">Penn Treebank</div>
+    <pre class="code ptb">"The San Francisco-based restaurant," they said, "doesn't charge $10".</pre>
+    <div class="toks ptb">
+      <div class="t"><span class="s">"</span></div>
+      <div class="t"><span class="s">The</span></div>
+      <div class="t"><span class="s">San</span></div>
+      <div class="t"><span class="s hlbox">Francisco-based</span></div>
+      <div class="t"><span class="s">restaurant</span></div>
+      <div class="t"><span class="s">,</span></div>
+      <div class="t"><span class="s">"</span></div>
+      <div class="t"><span class="s">they</span></div>
+      <div class="t"><span class="s">said</span></div>
+      <div class="t"><span class="s">,</span></div>
+      <div class="t"><span class="s">"</span></div>
+      <div class="t"><span class="s">does</span></div>
+      <div class="t"><span class="s hlbox">n't</span></div>
+      <div class="t"><span class="s">charge</span></div>
+      <div class="t"><span class="s">$</span></div>
+      <div class="t"><span class="s">10</span></div>
+      <div class="t"><span class="s">"</span></div>
+      <div class="t"><span class="s">.</span></div>
+    </div>
+    <div class="note">When words are the unit: parsing, linguistics, social science</div>
+    <div class="credit"><i>SLP</i> &sect;2.8</div>
+  </div>
+</section>
+
+<script>
+  // One slide at a time. Next: right, down, space. Back: left, up. Nothing else moves the deck.
+  // f toggles fullscreen. The slide number is kept in the URL hash so a reload stays put.
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle("active", k === i));
+    history.replaceState(null, "", "#" + (i + 1));
+    document.getElementById("pageno").textContent = (i + 1) + " / " + slides.length;
+  }
+  // Standard API, with the webkit-prefixed one as a fallback for older Safari.
+  function toggleFullscreen() {
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  }
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "ArrowUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "f") toggleFullscreen();
+  });
+  show(i);
+</script>
+
+</body>
+</html>
